@@ -13,7 +13,7 @@ import { Button } from '../ui/button';
 import { cn } from '@/lib/utils';
 import MapSidebarItem from './parts/Item';
 import { useAppDispatch, useAppSelector } from '../../store';
-import { useReduxIncidents } from '../../store/selectors';
+import { MIN_SEARCH_LENGTH, useReduxIncidents } from '../../store/selectors';
 import {
   InputGroup,
   InputGroupAddon,
@@ -65,6 +65,8 @@ const MapSidebar: React.FC<MapSidebarProps> = ({
   const filter = useAppSelector(state => state.incidents.filter);
   const capped = useAppSelector(state => state.incidents.capped);
   const filtersActive = Boolean(filter?.distance || filter?.dateRange);
+  // Matches the selector: a single letter doesn't filter, so don't show a count for it.
+  const searching = (filter?.search?.trim().length ?? 0) >= MIN_SEARCH_LENGTH;
 
   // Sync local search input with Redux when filter changes externally (e.g. reset filters).
   const externalSearch = filter?.search || '';
@@ -168,7 +170,7 @@ const MapSidebar: React.FC<MapSidebarProps> = ({
                   </InputGroupAddon>
 
                   <InputGroupAddon align="inline-end">
-                    {(filter?.search || filtersActive) && (
+                    {(searching || filtersActive) && (
                       <span className="tabular-nums">
                         {incidents.length}{' '}
                         {incidents.length === 1 ? 'result' : 'results'}
@@ -205,12 +207,11 @@ const MapSidebar: React.FC<MapSidebarProps> = ({
                       date range. Narrow the range to see the rest.
                     </p>
                   )}
-                  {incidents.length === 0 &&
-                    (filter?.search || filtersActive) && (
-                      <p className="text-muted-foreground py-10 text-sm">
-                        No incidents match your search or filters.
-                      </p>
-                    )}
+                  {incidents.length === 0 && (searching || filtersActive) && (
+                    <p className="text-muted-foreground py-10 text-sm">
+                      No incidents match your search or filters.
+                    </p>
+                  )}
                   <AnimatePresence mode="popLayout">
                     {incidents.map((incident, index) => (
                       <m.div
