@@ -1,10 +1,11 @@
 import * as React from 'react';
-import { ChevronRightIcon, LoaderCircleIcon } from 'lucide-react';
+import { ChevronRightIcon, InfoIcon, LoaderCircleIcon } from 'lucide-react';
 import {
   CommonCallType,
   getRecentCallStats,
   RecentCallStats,
   TPS_FEED_WINDOW_HOURS,
+  WEAPONS_OR_VIOLENCE_CALL_TYPES,
 } from '@rdrnt/tps-calls-shared';
 
 import { ModalProps } from './types';
@@ -16,6 +17,7 @@ import {
   formatTimeAgo,
 } from '../../helpers/recentCalls';
 import { DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Typography } from '../Typography';
 import { RecentCallsListener } from '../Listeners';
 import useSelectIncident from '../../hooks/useSelectIncident';
@@ -148,12 +150,50 @@ const CallsChart: React.FunctionComponent<{
   );
 };
 
+// TPS's names in sentence case, e.g. "Person with a gun"
+const WEAPONS_OR_VIOLENCE_TYPES = WEAPONS_OR_VIOLENCE_CALL_TYPES.map(
+  ({ name }) => name.charAt(0) + name.slice(1).toLowerCase()
+);
+
+const WeaponsOrViolenceInfo: React.FunctionComponent = () => (
+  <Popover>
+    <PopoverTrigger asChild>
+      <button
+        type="button"
+        aria-label="How weapons or violence calls are counted"
+        className="text-tpscalls-primary focus-visible:ring-ring rounded-full focus-visible:ring-2 focus-visible:outline-hidden"
+      >
+        <InfoIcon aria-hidden className="size-4" />
+      </button>
+    </PopoverTrigger>
+    <PopoverContent align="start" className="flex flex-col gap-2 text-sm">
+      <p className="font-medium">Weapons or violence</p>
+      <p className="text-muted-foreground">
+        Counts these types of calls from the last 4 hours:
+      </p>
+      <ul className="list-disc pl-5">
+        {WEAPONS_OR_VIOLENCE_TYPES.map(type => (
+          <li key={type}>{type}</li>
+        ))}
+      </ul>
+      <p className="text-muted-foreground">
+        Calls aren&apos;t confirmed crimes.
+      </p>
+    </PopoverContent>
+  </Popover>
+);
+
 const SummaryRow: React.FunctionComponent<{
   label: string;
   value: string;
-}> = ({ label, value }) => (
+  /** Shown after the label, e.g. a button that explains the figure. */
+  info?: React.ReactNode;
+}> = ({ label, value, info }) => (
   <div className="flex items-baseline justify-between gap-4 px-4 py-3 text-sm">
-    <dt>{label}</dt>
+    <dt className="flex items-center gap-1.5 self-center">
+      {label}
+      {info}
+    </dt>
     <dd className="text-muted-foreground text-right tabular-nums">{value}</dd>
   </div>
 );
@@ -173,6 +213,7 @@ const Summary: React.FunctionComponent<{
     <SummaryRow
       label="Weapons or violence"
       value={String(stats.weaponsOrViolence)}
+      info={<WeaponsOrViolenceInfo />}
     />
     {stats.busiestHour && (
       <SummaryRow
