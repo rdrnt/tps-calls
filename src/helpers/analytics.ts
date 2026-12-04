@@ -49,6 +49,8 @@ export enum UI {
   SHOW_PROJECT_INFO = 'Show project info modal',
   SHOW_ANDROID_BETA_MODAL = 'Show Android Beta Modal',
   SHOW_DOWNLOAD_APP_MODAL = 'Show Download App Modal',
+  SHOW_LIVE_STATS = 'Show live stats panel',
+  FILTER_RECENT_CALL_TYPE = 'Filtered incidents by a recent call type',
 }
 
 export const pageview = (path: string): void => {

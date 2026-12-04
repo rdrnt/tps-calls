@@ -12,10 +12,12 @@ import {
 import { Separator } from '../ui/separator';
 
 import { Button } from '../ui/button';
+import { cn } from '../../lib/utils';
 import { TwitterIcon } from '../Icon/custom/Twitter';
 
 import { createShareUrl, createTwitterShareUrl } from '../../helpers/url';
 import CameraSection from './parts/CameraSection';
+import NeighbourhoodSection from './parts/NeighbourhoodSection';
 import {
   Sheet,
   SheetContent,
@@ -142,8 +144,9 @@ const MapIncidentInfo: FunctionComponent<MapIncidentInfoProps> = ({
         ref={sheetRef}
         overlayClassName="bg-transparent"
         side={isMobile ? 'bottom' : 'right'}
-        // Leave room for the map on short screens like the iPhone Duo.
-        className={isMobile ? 'max-h-[65dvh] overflow-y-auto' : undefined}
+        // Scrolls when the details outgrow the window. Phones also cap the
+        // height to leave room for the map on short screens like the iPhone Duo.
+        className={cn('overflow-y-auto', isMobile && 'max-h-[65dvh]')}
         // Focusing the first button on open draws a ring on "Copy link".
         onOpenAutoFocus={event => event.preventDefault()}
       >
@@ -167,6 +170,7 @@ const MapIncidentInfo: FunctionComponent<MapIncidentInfoProps> = ({
             <CameraSection
               nearbyCameraIds={[...(shown.data?.nearbyCameras ?? [])]}
             />
+            <NeighbourhoodSection key={shown.id} incident={shown} />
           </div>
         </div>
 

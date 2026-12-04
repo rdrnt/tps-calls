@@ -11,6 +11,8 @@ import incidentsReducer from './slices/incidents';
 import uiReducer from './slices/ui';
 import userReducer from './slices/user';
 import camerasReducer from './slices/cameras';
+import neighbourhoodCrimeReducer from './slices/neighbourhoodCrime';
+import recentCallsReducer from './slices/recentCalls';
 import { isDevelopment } from '../helpers/environment';
 
 export const store = configureStore({
@@ -19,6 +21,8 @@ export const store = configureStore({
     ui: uiReducer,
     user: userReducer,
     cameras: camerasReducer,
+    neighbourhoodCrime: neighbourhoodCrimeReducer,
+    recentCalls: recentCallsReducer,
   },
   devTools: isDevelopment, // Disable dev tools in production
 });
