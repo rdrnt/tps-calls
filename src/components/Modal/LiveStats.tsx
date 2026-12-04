@@ -32,6 +32,8 @@ const CHART_HEADROOM = 0.9;
 const HOUR_MS = 60 * 60_000;
 // Clock times at the start, middle and end of the chart
 const AXIS_HOURS_AGO = [TPS_FEED_WINDOW_HOURS, TPS_FEED_WINDOW_HOURS / 2, 0];
+// TPS's Public Safety Data Portal, which publishes the calls feed
+const SOURCE_URL = 'https://data.tps.ca/';
 
 const useNow = () => {
   const [now, setNow] = React.useState(Date.now);
@@ -219,9 +221,6 @@ const CommonTypes: React.FunctionComponent<{
         );
       })}
     </ul>
-    <p className="text-muted-foreground px-4 text-xs">
-      Tap a type to see those calls in the list.
-    </p>
   </section>
 );
 
@@ -317,7 +316,16 @@ const LiveStatsModal: React.FunctionComponent<ModalProps> = ({ close }) => {
 
       {stats && (
         <p className="text-muted-foreground text-xs">
-          Source: Toronto Police Service.
+          Source:{' '}
+          <a
+            href={SOURCE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-tpscalls-primary hover:underline"
+          >
+            Toronto Police Service
+          </a>
+          .
         </p>
       )}
     </div>
