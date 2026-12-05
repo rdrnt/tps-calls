@@ -29,6 +29,12 @@ export const DOWNLOAD_METADATA: RouteMetadata = {
   canonicalPath: '/download',
 };
 
+export const API_METADATA: RouteMetadata = {
+  title: 'API | tpscalls',
+  description: 'The tpscalls API is coming soon.',
+  canonicalPath: '/api',
+};
+
 export const UNSUPPORTED_METADATA: RouteMetadata = {
   title: 'Unsupported Browser | tpscalls',
   description:
