@@ -13,6 +13,7 @@ import {
 
 import { Typography } from '../../Typography';
 import { cn } from '../../../lib/utils';
+import * as Analytics from '../../../helpers/analytics';
 import { formatDivision } from '../../../helpers/division';
 import { useAppSelector } from '../../../store';
 import { LocalIncident } from '../../../types';
@@ -134,6 +135,17 @@ const NeighbourhoodSection: FunctionComponent<NeighbourhoodSectionProps> = ({
   incident,
 }) => {
   const [detailsOpen, setDetailsOpen] = useState(false);
+
+  // Counts opening the details only, not closing them.
+  const toggleDetails = () => {
+    if (!detailsOpen) {
+      Analytics.event({
+        category: 'UI',
+        action: Analytics.UI.SHOW_AREA_DATA_DETAILS,
+      });
+    }
+    setDetailsOpen(!detailsOpen);
+  };
   const { data, calls } = useAppSelector(state => state.neighbourhoodCrime);
   const neighbourhoodId = incident?.data?.neighbourhoodId;
   const crime = getNeighbourhoodContext(data, {
@@ -207,7 +219,7 @@ const NeighbourhoodSection: FunctionComponent<NeighbourhoodSectionProps> = ({
             type="button"
             aria-expanded={detailsOpen}
             aria-controls="area-details"
-            onClick={() => setDetailsOpen(open => !open)}
+            onClick={toggleDetails}
             className="text-tpscalls-primary hover:underline"
           >
             {detailsOpen ? 'Show less' : 'About this data'}
