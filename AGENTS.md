@@ -41,7 +41,7 @@ The dev environment needs these secrets (names only — values live in Cursor Se
   recreate by hand:
   `mkdir -p src/config/firebase && printf '%s' "$FIREBASE_DEVELOPMENT_CONFIG" > src/config/firebase/development.json`.
 - `VITE_MAPBOX_API_KEY` — required for the map (`/` and `/:id`); without it the
-  home page stays on "Loading map…". Vite reads `VITE_`-prefixed vars straight
+  map's style request fails and the home page shows "Couldn't load the map". Vite reads `VITE_`-prefixed vars straight
   from `process.env`, so the injected secret is picked up automatically — no
   `.env` file is needed in cloud sessions. Other optional vars in
   `src/helpers/environment.ts`: `VITE_SENTRY_DSN`, `VITE_GANALYTICS_KEY`.
@@ -55,9 +55,13 @@ The in-VM Chrome used by the computer-use tool has no WebGL, so `/` and `/:id`
 land on `/unsupported` there — that is the expected result, not a failure
 (non-map routes like `/download` and `/contact` render fine). To screenshot the
 working map, use headless Chrome with software WebGL, e.g.
-`google-chrome --headless=new --no-sandbox --user-data-dir=/tmp/p --use-gl=angle --use-angle=swiftshader-webgl --enable-unsafe-swiftshader --virtual-time-budget=20000 --screenshot=out.png http://localhost:3000/`.
+`google-chrome --headless=new --no-sandbox --user-data-dir=/tmp/p --use-gl=angle --use-angle=swiftshader-webgl --enable-unsafe-swiftshader --virtual-time-budget=19000 --screenshot=out.png http://localhost:3000/`.
 The loader only clears once BOTH the Mapbox `onLoad` fires AND at least one
-incident has been fetched from Firestore (see `src/routes/Map.tsx`).
+incident has been fetched from Firestore (see `src/hooks/useMapLoad.ts`). If the
+map errors before its style arrives, or the loader is still up after 20 s with the
+page in view, it reports to Sentry and shows "Couldn't load the map" with a Retry
+button. Keep `--virtual-time-budget` under 20000 so a slow software-WebGL load
+isn't screenshotted as that message.
 
 ### Node / package manager
 

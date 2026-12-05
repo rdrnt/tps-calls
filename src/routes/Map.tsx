@@ -24,6 +24,7 @@ import * as Analytics from '../helpers/analytics';
 import * as FirebaseIncidents from '../helpers/firebase/incident';
 import { isMapSupported } from '../helpers/mapSupport';
 import useIsMobile from '../hooks/useIsMobile';
+import useMapLoad from '../hooks/useMapLoad';
 import useSelectIncident from '../hooks/useSelectIncident';
 
 import { useAppDispatch, useAppSelector, useAppStore } from '../store';
@@ -31,6 +32,7 @@ import { useReduxIncidents } from '../store/selectors';
 
 import { LocationListener, IncidentListener } from '../components/Listeners';
 import Loader from '../components/Loader';
+import MapLoadError from '../components/MapLoadError';
 
 import MapIncidentInfo from '../components/MapIncidentInfo';
 import AnimatedMapMarker from '../components/MapMarker/Animated';
@@ -78,7 +80,20 @@ const Map: React.FunctionComponent = () => {
 
   const refForMap = React.useRef<MapRef | null>(null);
 
-  const [isMapLoaded, setIsMapLoaded] = React.useState<boolean>(false);
+  // Lazy initializer so the WebGL2 probe runs once per mount, not per render.
+  // Support can't change mid-session, so re-checking is pure waste.
+  const [mapSupported] = React.useState(isMapSupported);
+
+  const {
+    attempt: loadAttempt,
+    isMapLoaded,
+    loading,
+    failed: loadFailed,
+    onLoad,
+    onStyleData,
+    onError,
+    retry,
+  } = useMapLoad({ enabled: mapSupported, incidentsReady: incidentsListReady });
   const [hoveringPin, setHoveringPin] = React.useState(false);
   const [interactingWithMap, setInteractingWithMap] =
     React.useState<boolean>(false);
@@ -86,10 +101,6 @@ const Map: React.FunctionComponent = () => {
   const revealed = isMapLoaded && incidentsListReady;
   const buttonsHidden = Boolean(drawerOpen || selectedIncident);
   const hasRevealed = React.useRef(false);
-
-  // Lazy initializer so the WebGL2 probe runs once per mount, not per render.
-  // Support can't change mid-session, so re-checking is pure waste.
-  const [mapSupported] = React.useState(isMapSupported);
 
   const pageTitle = selectedIncident
     ? buildIncidentTitle(selectedIncident.name, selectedIncident.location)
@@ -148,25 +159,19 @@ const Map: React.FunctionComponent = () => {
     [dispatch]
   );
 
+  // Once per visit, not again on a retry.
   React.useEffect(() => {
-    // Unsupported browsers are redirected, so the loader must not stay open.
-    if (!mapSupported) {
-      if (loader.open) {
-        dispatch(closeLoader());
-      }
-      return;
-    }
+    if (mapSupported) Analytics.pageview('/map');
+  }, [mapSupported]);
 
-    if (!isMapLoaded && !loader.open) {
+  // Unsupported browsers are redirected and a failed load shows its own message, so neither keeps the loader.
+  React.useEffect(() => {
+    if (loading && !loader.open) {
       dispatch(openLoader('Loading map...'));
-      Analytics.pageview('/map');
-    }
-
-    // Wait for the first Firestore snapshot, not a non-empty list, before revealing the map.
-    if (isMapLoaded && incidentsListReady && loader.open) {
+    } else if (!loading && loader.open) {
       dispatch(closeLoader());
     }
-  }, [mapSupported, isMapLoaded, incidentsListReady, loader.open, dispatch]);
+  }, [loading, loader.open, dispatch]);
 
   // The style is Mapbox Standard, so one map switches between day and night.
   React.useEffect(() => {
@@ -260,10 +265,13 @@ const Map: React.FunctionComponent = () => {
   return (
     <TooltipProvider>
       <Loader />
-      <IncidentListener />
+      {loadFailed && <MapLoadError onRetry={retry} />}
+      {/* Keyed with the map, so a retry starts the incident list over too. */}
+      <IncidentListener key={`incidents-${loadAttempt}`} />
       <LocationListener />
       <h1 className="sr-only">Live Toronto Police Calls Map</h1>
       <ReactMapGl
+        key={`map-${loadAttempt}`}
         ref={refForMap}
         mapboxAccessToken={Environment.config.MAPBOX_API_KEY}
         mapStyle={MAPBOX_THEME_URL}
@@ -287,9 +295,9 @@ const Map: React.FunctionComponent = () => {
         minZoom={9}
         //disables zooming while an incident is selected
         interactive={!selectedIncident}
-        onLoad={() => {
-          setIsMapLoaded(true);
-        }}
+        onLoad={onLoad}
+        onStyleData={onStyleData}
+        onError={onError}
         onDragStart={() => {
           setInteractingWithMap(true);
         }}
