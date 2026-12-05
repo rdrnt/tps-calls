@@ -7,6 +7,7 @@ import { lazyWithReload } from './helpers/lazyWithReload';
 const Map = lazyWithReload(() => import('./routes/Map'));
 const ContactPage = lazyWithReload(() => import('./routes/Contact'));
 const DownloadPage = lazyWithReload(() => import('./routes/Download'));
+const ApiPage = lazyWithReload(() => import('./routes/Api'));
 const UnsupportedPage = lazyWithReload(() => import('./routes/Unsupported'));
 const Modal = lazyWithReload(() => import('./components/Modal'));
 
@@ -56,6 +57,14 @@ const App: React.FunctionComponent = () => (
                   element={
                     <React.Suspense fallback={null}>
                       <DownloadPage />
+                    </React.Suspense>
+                  }
+                />
+                <Route
+                  path="/api"
+                  element={
+                    <React.Suspense fallback={null}>
+                      <ApiPage />
                     </React.Suspense>
                   }
                 />
