@@ -92,7 +92,8 @@ body {
   --sidebar-ring: oklch(0.708 0 0);
 
   --safe-top: env(safe-area-inset-top, 0px);
-  --safe-right: env(safe-area-inset-right, 0px);
+  /* --duo-side-bar is set from JS: see helpers/duoSideBar.ts */
+  --safe-right: max(env(safe-area-inset-right, 0px), var(--duo-side-bar, 0px));
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
 

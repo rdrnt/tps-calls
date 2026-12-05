@@ -13,6 +13,7 @@ import { ModalTypes, ModalProps } from './types';
 const ProjectInfoModal = lazyWithReload(() => import('./ProjectInfo'));
 const DownloadMobileAppModal = lazyWithReload(() => import('./MobileApp'));
 const IncidentFiltersModal = lazyWithReload(() => import('./IncidentFilters'));
+const LiveStatsModal = lazyWithReload(() => import('./LiveStats'));
 
 type LazyModalComponent = React.LazyExoticComponent<
   React.FunctionComponent<ModalProps>
@@ -23,6 +24,7 @@ const ModalTable: { [key in ModalTypes]?: LazyModalComponent } = {
   'project-info': ProjectInfoModal,
   'incident-filters': IncidentFiltersModal,
   'mobile-app-download': DownloadMobileAppModal,
+  'live-stats': LiveStatsModal,
 };
 
 const Modal: React.FunctionComponent = () => {
@@ -42,13 +44,30 @@ const Modal: React.FunctionComponent = () => {
     </React.Suspense>
   );
 
-  // Phones get a bottom sheet, like the incident panel; larger screens get a centred dialog.
+  // Phones get a bottom sheet, like the incident panel; larger screens get a
+  // centred dialog, apart from live stats below.
   if (isMobile) {
     return (
       <Sheet open={open} onOpenChange={open => !open && dismissModal()}>
         <SheetContent
           side="bottom"
-          className="max-h-[85dvh] overflow-y-auto rounded-t-xl p-6 pb-[calc(1.5rem_+_var(--safe-bottom))]"
+          className="max-h-[calc(100dvh_-_2rem)] overflow-y-auto rounded-t-xl p-6 pb-[calc(1.5rem_+_var(--safe-bottom))]"
+        >
+          {body}
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
+  // Live stats sits beside the map like the incident panel, so the calls it
+  // describes stay in view.
+  if (type === 'live-stats') {
+    return (
+      <Sheet open={open} onOpenChange={open => !open && dismissModal()}>
+        <SheetContent
+          side="right"
+          overlayClassName="bg-transparent"
+          className="overflow-y-auto p-6"
         >
           {body}
         </SheetContent>
