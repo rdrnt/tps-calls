@@ -4,6 +4,7 @@ import * as React from 'react';
 import ReactMapGl, { AttributionControl, MapRef } from 'react-map-gl/mapbox';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import {
+  ChartNoAxesColumnIcon,
   MenuIcon,
   LoaderCircleIcon,
   NavigationIcon,
@@ -46,6 +47,7 @@ import {
 } from '../components/ui/button-group';
 import {
   closeLoader,
+  fetchNeighbourhoodCrime,
   openLoader,
   openModal,
   setRequestingLocationPermissions,
@@ -132,6 +134,11 @@ const Map: React.FunctionComponent = () => {
       window.scrollTo(0, 0);
     };
   }, []);
+
+  // Loaded once per session; the incident sheet's neighbourhood card is a local lookup.
+  React.useEffect(() => {
+    dispatch(fetchNeighbourhoodCrime());
+  }, [dispatch]);
 
   // The loader only exists on the map; reset it on the way out so it starts fresh next time.
   React.useEffect(
@@ -312,21 +319,31 @@ const Map: React.FunctionComponent = () => {
 
         <SafeArea className="h-dvh pb-safe-bottom">
           {/* Stays mounted so it can fade out; inert while the drawer covers it. */}
-          <MapButton
-            label="Incidents"
-            tooltipSide="right"
+          <div
             inert={drawerOpen}
             className={cn(
-              'absolute top-[calc(var(--map-bleed)_+_20px)] left-[20px] duration-200 ease-out lg:top-[calc(var(--map-bleed)_+_24px)] lg:left-[24px]',
+              'absolute top-[calc(var(--map-bleed)_+_20px)] left-[20px] flex flex-col gap-2 transition-[opacity,translate] duration-200 ease-out lg:top-[calc(var(--map-bleed)_+_24px)] lg:left-[24px] lg:gap-3',
               drawerOpen && '-translate-x-3 opacity-0'
             )}
-            onClick={() => {
-              dispatch(toggleDrawer(true));
-              if (selectedIncident) selectIncident(undefined);
-            }}
           >
-            <MenuIcon />
-          </MapButton>
+            <MapButton
+              label="Incidents"
+              tooltipSide="right"
+              onClick={() => {
+                dispatch(toggleDrawer(true));
+                if (selectedIncident) selectIncident(undefined);
+              }}
+            >
+              <MenuIcon />
+            </MapButton>
+            <MapButton
+              label="Live stats"
+              tooltipSide="right"
+              onClick={() => dispatch(openModal('live-stats'))}
+            >
+              <ChartNoAxesColumnIcon />
+            </MapButton>
+          </div>
 
           <MapIncidentInfo
             incident={selectedIncident}
@@ -338,7 +355,10 @@ const Map: React.FunctionComponent = () => {
           <ButtonGroup
             inert={buttonsHidden}
             className={cn(
-              'absolute right-[20px] bottom-[calc(var(--map-inset-bottom)_+_20px)] transition-[opacity,translate] duration-200 ease-out lg:right-[24px] lg:bottom-[calc(var(--map-inset-bottom)_+_24px)]',
+              // Clear of the right safe area, which includes the strip beside
+              // the folded iPhone Duo's side status bar where taps are lost
+              // (see helpers/duoSideBar.ts).
+              'absolute right-[calc(var(--safe-right)_+_20px)] bottom-[calc(var(--map-inset-bottom)_+_20px)] transition-[opacity,translate] duration-200 ease-out lg:right-[calc(var(--safe-right)_+_24px)] lg:bottom-[calc(var(--map-inset-bottom)_+_24px)]',
               buttonsHidden && 'translate-y-3 opacity-0'
             )}
           >
