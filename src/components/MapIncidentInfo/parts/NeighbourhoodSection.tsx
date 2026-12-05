@@ -4,7 +4,7 @@ import {
   CityAverageComparison,
   formatCityChange,
   formatCrimeCount,
-  formatRatePer1000,
+  formatRatePerResidents,
   getNeighbourhoodCallContext,
   getNeighbourhoodContext,
   NeighbourhoodCallContext,
@@ -71,8 +71,8 @@ const RateMeter: FunctionComponent<{ stat: Stat }> = ({ stat }) => {
 };
 
 const StatRow: FunctionComponent<{ stat: Stat }> = ({ stat }) => {
-  const rate = formatRatePer1000(stat.rate);
-  const cityRate = formatRatePer1000(stat.cityRate);
+  const rate = formatRatePerResidents(stat.rate);
+  const cityRate = formatRatePerResidents(stat.cityRate);
   const { trend } = stat;
   const TrendIcon = trend?.direction === 'up' ? TrendingUp : TrendingDown;
 
@@ -98,13 +98,11 @@ const StatRow: FunctionComponent<{ stat: Stat }> = ({ stat }) => {
         )}
       </div>
       <RateMeter stat={stat} />
-      {/* Doubles as the meter's legend: the mark beside "city average" is the
-          one on the bar. */}
+      {/* Doubles as the meter's legend: the mark beside "city" is the one on
+          the bar. */}
       <div className="text-muted-foreground flex flex-wrap justify-between gap-x-3 text-xs">
-        <p>
-          <span className="text-foreground">{rate}</span> per{' '}
-          <span aria-hidden="true">1k</span>
-          <span className="sr-only">1,000</span> residents
+        <p className="text-foreground">
+          {rate}
           <span className="sr-only">
             , {COMPARISON_LABELS[stat.comparison]}
           </span>
@@ -114,7 +112,7 @@ const StatRow: FunctionComponent<{ stat: Stat }> = ({ stat }) => {
             aria-hidden
             className="bg-foreground h-2.5 w-0.5 rounded-full"
           />
-          city average {cityRate}
+          city: {cityRate}
         </p>
       </div>
     </div>

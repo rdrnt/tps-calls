@@ -1875,10 +1875,10 @@
   resolved "https://registry.yarnpkg.com/@radix-ui/rect/-/rect-1.1.3.tgz#5a58fbae3deefb7f8cfe6ea314287d699eb694a9"
   integrity sha512-JtyZR+mqgBibTo8xea3B6ZRmzZiM/YeVBtUkas6zMuXjAlfIFIW2FgqeM9eLyvEaYX66vr6DJMK+4U6LV0KhNw==
 
-"@rdrnt/tps-calls-shared@1.3.0-beta.26a08bd":
-  version "1.3.0-beta.26a08bd"
-  resolved "https://npm.pkg.github.com/download/@rdrnt/tps-calls-shared/1.3.0-beta.26a08bd/2fd5b32958253964dde5b82d405f6f2579b815bc#2fd5b32958253964dde5b82d405f6f2579b815bc"
-  integrity sha512-7WH9YNcaZSqe2iSH1GiSW77rF8gQEYmjj4fJa8krqW1m3Y79ESgs3YJFp3SMTl3TG11bA3u9A+4Lqv1lrJVBFQ==
+"@rdrnt/tps-calls-shared@1.3.0-beta.0ff56dd":
+  version "1.3.0-beta.0ff56dd"
+  resolved "https://npm.pkg.github.com/download/@rdrnt/tps-calls-shared/1.3.0-beta.0ff56dd/94e8c7a7a10b4a1d76a571d1f53ba3d7db4c74d6#94e8c7a7a10b4a1d76a571d1f53ba3d7db4c74d6"
+  integrity sha512-vIpIDCbBuyRXEhr+uoefnPQeRyyM0rvhJc17qd+Ee9Yn2LATI4ChglzPTzO3KHw9RVQWNztYEHk24G27kCLpvA==
   dependencies:
     "@firebase/app-types" "^0.9.6"
     "@firebase/firestore-types" "^3.0.5"
