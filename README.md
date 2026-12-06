@@ -24,7 +24,7 @@ Built with Vite, TypeScript, React, Redux, react-map-gl & Tailwind CSS.
 
 ## API
 
-tpscalls now offers a REST API anyone can use! For more information and details, check out [API.md](https://github.com/rdrnt/tps-calls/blob/master/API.md).
+API information is now available at [tpscalls.live/api](https://tpscalls.live/api).
 
 ## Contributions
 
